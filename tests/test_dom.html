@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>DOM Test</title></head>
+<body>
+  <wc-chess-board id="shadowBoard"></wc-chess-board>
+  <chess-board id="lightBoard">
+    <div class="piece wk" style="background-image: url('orig-wk.png')"></div>
+    <div class="piece bp" style="background-image: url('orig-bp.png')"></div>
+    <div class="promotion-window">
+      <div class="piece promotion-piece wq" style="background-image: url('orig-promo.png')"></div>
+    </div>
+  </chess-board>
+
+  <script>
+    const host = document.getElementById('shadowBoard');
+    const sr = host.attachShadow({ mode: 'open' });
+    const codes = ['wk','wq','wr','wb','wn','wp','bk','bq','br','bb','bn','bp'];
+    for (const c of codes) {
+      const d = document.createElement('div');
+      d.className = `piece ${c}`;
+      d.style.backgroundImage = `url("orig-${c}.png")`;
+      sr.appendChild(d);
+    }
+    const promo = document.createElement('div');
+    promo.className = 'promotion-window';
+    const pq = document.createElement('div');
+    pq.className = 'piece promotion-piece wq';
+    pq.style.backgroundImage = 'url("orig-shadow-promo.png")';
+    promo.appendChild(pq);
+    sr.appendChild(promo);
+  </script>
+  <script src="../src/content.js"></script>
+  <script>
+    const results = [];
+    function assert(cond, msg) {
+      results.push({ ok: Boolean(cond), msg });
+    }
+    try {
+      const sr = document.getElementById('shadowBoard').shadowRoot;
+      const codes = ['wk','wq','wr','wb','wn','wp','bk','bq','br','bb','bn','bp'];
+      for (const c of codes) {
+        const bg = getComputedStyle(sr.querySelector(`.piece.${c}:not(.promotion-piece)`)).backgroundImage;
+        assert(bg.includes('data:image/svg+xml'), `Shadow DOM .${c} replaced`);
+      }
+
+      const lightWk = getComputedStyle(document.querySelector('#lightBoard .piece.wk')).backgroundImage;
+      const lightBp = getComputedStyle(document.querySelector('#lightBoard .piece.bp')).backgroundImage;
+      assert(lightWk.includes('data:image/svg+xml'), 'Light DOM .wk replaced');
+      assert(lightBp.includes('data:image/svg+xml'), 'Light DOM .bp replaced');
+
+      const shadowPromo = getComputedStyle(sr.querySelector('.promotion-window .promotion-piece')).backgroundImage;
+      const lightPromo = getComputedStyle(document.querySelector('#lightBoard .promotion-window .promotion-piece')).backgroundImage;
+      assert(shadowPromo.includes('orig-shadow-promo.png'), 'Shadow DOM promotion piece untouched');
+      assert(lightPromo.includes('orig-promo.png'), 'Light DOM promotion piece untouched');
+
+      window.__chessSemiBlind.setEnabled(false);
+      assert(!document.getElementById('chess-semi-blind-styles'), 'Light DOM style removed on toggle OFF');
+      assert(!sr.getElementById('chess-semi-blind-styles'), 'Shadow DOM style removed on toggle OFF');
+
+      const restoredWk = getComputedStyle(sr.querySelector('.piece.wk:not(.promotion-piece)')).backgroundImage;
+      assert(restoredWk.includes('orig-wk.png'), 'Shadow DOM .wk restored on toggle OFF');
+
+      window.__chessSemiBlind.setEnabled(true);
+      assert(Boolean(sr.getElementById('chess-semi-blind-styles')), 'Shadow DOM style re-added on toggle ON');
+    } catch (err) {
+      results.push({ ok: false, msg: 'Error: ' + err.message });
+    }
+    const pre = document.createElement('pre');
+    pre.id = 'results';
+    pre.textContent = JSON.stringify(results);
+    document.body.appendChild(pre);
+  </script>
+</body>
+</html>

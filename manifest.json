@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "Chess.com Semi-Blind Checkers",
+  "short_name": "Semi-Blind Chess",
+  "version": "1.0.0",
+  "description": "Replaces all chess pieces on Chess.com with checkers discs for semi-blindfold visualization training on desktop and mobile.",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "*://*.chess.com/*",
+    "*://chess.com/*"
+  ],
+  "action": {
+    "default_popup": "src/popup.html",
+    "default_title": "Chess.com Semi-Blind Checkers",
+    "default_icon": {
+      "16": "assets/icons/icon16.png",
+      "48": "assets/icons/icon48.png",
+      "128": "assets/icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "assets/icons/icon16.png",
+    "48": "assets/icons/icon48.png",
+    "128": "assets/icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.chess.com/*",
+        "*://chess.com/*"
+      ],
+      "js": [
+        "src/content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "chess-semi-blind-checkers@local.extension",
+      "strict_min_version": "109.0"
+    }
+  }
+}

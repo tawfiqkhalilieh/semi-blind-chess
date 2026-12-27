@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chess.com Semi-Blind Checkers — Visual Preview</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #302e2b;
+      color: #f3f1ed;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      gap: 16px;
+    }
+    .banner {
+      background: #262421;
+      border: 1px solid #3d3a36;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 13px;
+      color: #d6d3cd;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 860px;
+      width: 100%;
+      justify-content: space-between;
+    }
+    .banner strong { color: #81b64c; }
+    .layout {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+      max-width: 860px;
+      width: 100%;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .board-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 480px;
+      max-width: 100%;
+    }
+    .player-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #262421;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .player-info { display: flex; align-items: center; gap: 10px; }
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: #4b4844;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+    .clock {
+      background: #1b1a18;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+      font-size: 14px;
+    }
+    wc-chess-board {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    }
+    .side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 300px;
+      max-width: 100%;
+    }
+    .panel {
+      background: #262421;
+      border: 1px solid #3d3a36;
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .panel h2 {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #a9a49c;
+      margin-bottom: 10px;
+    }
+    .moves {
+      display: grid;
+      grid-template-columns: 32px 1fr 1fr;
+      gap: 6px 10px;
+      font-size: 13px;
+      color: #e6e3dd;
+    }
+    .moves .num { color: #8c877f; }
+    .popup-preview {
+      border: 1px solid #81b64c;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    .popup-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .emblem {
+      position: relative;
+      width: 32px;
+      height: 32px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #eeeed2 50%, #769656 50%);
+    }
+    .disc-w, .disc-b {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+    }
+    .disc-w { top: 3px; left: 3px; background: #f6f4ee; border: 1.5px solid #8f8673; }
+    .disc-b { bottom: 3px; right: 3px; background: #27272a; border: 1.5px solid #09090b; }
+    .toggle-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #302e2b;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .badge {
+      background: rgba(129,182,76,0.18);
+      color: #81b64c;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pill-switch {
+      width: 40px;
+      height: 22px;
+      background: #81b64c;
+      border-radius: 999px;
+      position: relative;
+    }
+    .pill-switch::after {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      top: 3px;
+      right: 3px;
+    }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    <span><strong>Chess.com Semi-Blind Checkers</strong> — Cosmetic Visualization Extension Preview</span>
+    <span>Cosmetic Only • No Engine • Move List Preserved</span>
+  </div>
+
+  <div class="layout">
+    <div class="board-col">
+      <div class="player-bar">
+        <div class="player-info">
+          <div class="avatar">🤖</div>
+          <span>Coach Bot (1500)</span>
+        </div>
+        <div class="clock">09:42</div>
+      </div>
+
+      <wc-chess-board id="mockBoard"></wc-chess-board>
+
+      <div class="player-bar">
+        <div class="player-info">
+          <div class="avatar">♟️</div>
+          <span>You (Visualization Mode)</span>
+        </div>
+        <div class="clock">09:38</div>
+      </div>
+    </div>
+
+    <div class="side-col">
+      <div class="panel popup-preview">
+        <div class="popup-header">
+          <div class="emblem"><span class="disc-w"></span><span class="disc-b"></span></div>
+          <div>
+            <div style="font-size:14px;font-weight:700;">Semi-Blind Chess</div>
+            <div style="font-size:11px;color:#a9a49c;">Checkers pieces on Chess.com</div>
+          </div>
+        </div>
+        <div class="toggle-box">
+          <span>Checkers Mode <span class="badge">ACTIVE</span></span>
+          <span class="pill-switch"></span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Move List (Preserved)</h2>
+        <div class="moves">
+          <span class="num">1.</span><span>e4</span><span>e5</span>
+          <span class="num">2.</span><span>Nf3</span><span>Nc6</span>
+          <span class="num">3.</span><span>Bb5</span><span>a6</span>
+          <span class="num">4.</span><span>Ba4</span><span>Nf6</span>
+          <span class="num">5.</span><span>O-O</span><span>Be7</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Build a Shadow DOM wc-chess-board matching Chess.com's piece class conventions
+    const host = document.getElementById('mockBoard');
+    const shadow = host.attachShadow({ mode: 'open' });
+
+    const boardStyle = document.createElement('style');
+    boardStyle.textContent = `
+      .board {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        grid-template-rows: repeat(8, 1fr);
+      }
+      .sq-light { background: #eeeed2; }
+      .sq-dark { background: #769656; }
+      .piece {
+        position: absolute;
+        width: 12.5%;
+        height: 12.5%;
+        background-size: 85% 85%;
+        background-position: center;
+        background-repeat: no-repeat;
+      }
+      .promotion-window {
+        display: none;
+      }
+    `;
+    shadow.appendChild(boardStyle);
+
+    const board = document.createElement('div');
+    board.className = 'board';
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const sq = document.createElement('div');
+        sq.className = (r + c) % 2 === 0 ? 'sq-light' : 'sq-dark';
+        board.appendChild(sq);
+      }
+    }
+
+    // Ruy Lopez after 5...Be7
+    const pieces = [
+      ['br', 0, 0], ['bc', 0, 1], ['bb', 0, 2], ['bq', 0, 3], ['bk', 0, 4], ['br', 0, 7],
+      ['bp', 1, 1], ['bp', 1, 2], ['bp', 1, 3], ['be', 1, 4], ['bp', 1, 5], ['bp', 1, 6], ['bp', 1, 7],
+      ['bp', 2, 0], ['bn', 2, 2], ['bn', 2, 5],
+      ['bp', 4, 4],
+      ['wb', 4, 0], ['wp', 4, 4],
+      ['wn', 5, 5],
+      ['wp', 6, 0], ['wp', 6, 1], ['wp', 6, 2], ['wp', 6, 3], ['wp', 6, 5], ['wp', 6, 6], ['wp', 6, 7],
+      ['wr', 7, 0], ['wn', 7, 1], ['wb', 7, 2], ['wq', 7, 3], ['wr', 7, 5], ['wk', 7, 6]
+    ];
+
+    // Normalize piece codes
+    const normalized = [
+      ['br', 0, 0], ['bb', 0, 2], ['bq', 0, 3], ['bk', 0, 4], ['br', 0, 7],
+      ['bp', 1, 1], ['bp', 1, 2], ['bp', 1, 3], ['bb', 1, 4], ['bp', 1, 5], ['bp', 1, 6], ['bp', 1, 7],
+      ['bp', 2, 0], ['bn', 2, 2], ['bn', 2, 5],
+      ['bp', 3, 4],
+      ['wb', 4, 0], ['wp', 4, 4],
+      ['wn', 5, 5],
+      ['wp', 6, 0], ['wp', 6, 1], ['wp', 6, 2], ['wp', 6, 3], ['wp', 6, 5], ['wp', 6, 6], ['wp', 6, 7],
+      ['wr', 7, 0], ['wn', 7, 1], ['wb', 7, 2], ['wq', 7, 3], ['wr', 7, 5], ['wk', 7, 6]
+    ];
+
+    for (const [code, row, col] of normalized) {
+      const el = document.createElement('div');
+      el.className = `piece ${code}`;
+      el.style.left = `${col * 12.5}%`;
+      el.style.top = `${row * 12.5}%`;
+      // Fallback marker to verify content.js overrides it
+      el.style.backgroundImage = 'url("data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 10 10\'><text y=\'8\' font-size=\'8\'>X</text></svg>")';
+      board.appendChild(el);
+    }
+
+    // Hidden promotion-window to test exclusion
+    const promo = document.createElement('div');
+    promo.className = 'promotion-window';
+    const promoQueen = document.createElement('div');
+    promoQueen.className = 'piece promotion-piece wq';
+    promoQueen.style.backgroundImage = 'url("original-promo-queen.png")';
+    promo.appendChild(promoQueen);
+    board.appendChild(promo);
+
+    shadow.appendChild(board);
+  </script>
+  <script src="../src/content.js"></script>
+</body>
+</html>

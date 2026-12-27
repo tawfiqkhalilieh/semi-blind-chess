@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Semi-Blind Checkers</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <main class="card">
+    <header class="header">
+      <div class="emblem" aria-hidden="true">
+        <span class="disc disc-white"></span>
+        <span class="disc disc-black"></span>
+      </div>
+      <div class="title-group">
+        <h1>Semi-Blind Chess</h1>
+        <p class="subtitle">Checkers pieces on Chess.com</p>
+      </div>
+    </header>
+
+    <section class="control-row">
+      <div class="status-text">
+        <span class="label">Checkers Mode</span>
+        <span id="statusBadge" class="badge badge-on">Active</span>
+      </div>
+      <label class="switch" aria-label="Toggle Semi-Blind Checkers Mode">
+        <input type="checkbox" id="toggleSwitch" checked />
+        <span class="slider"></span>
+      </label>
+    </section>
+
+    <footer class="hint">
+      Replaces all board pieces with checkers discs while keeping promotion dialogs and move lists visible.
+    </footer>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>
